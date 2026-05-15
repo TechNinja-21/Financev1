@@ -1,5 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tanstack-start-app",
+  "main": "./src/server.ts",
+  "assets": {
+    "directory": "./dist/client"
+  },
+  "compatibility_flags": ["nodejs_compat"],
   "pages_build_output_dir": "./dist/tanstack_start_app"
 }

@@ -14,6 +14,10 @@ export default defineConfig({
     react(),
     tsconfigPaths(),
     tailwind(),
-    cloudflare(),
+    cloudflare({
+      config: (config) => ({
+        triggers: { crons: [] },
+      }),
+    }),
   ],
 });
