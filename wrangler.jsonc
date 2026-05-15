@@ -1,5 +1,5 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tanstack-start-app",
-  "pages_build_output_dir": "./dist"
+  "pages_build_output_dir": "./dist/tanstack_start_app"
 }
