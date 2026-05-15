@@ -34,10 +34,14 @@ This repository builds a client bundle and a Cloudflare Worker target using `@cl
 
 ### Cloudflare Pages settings
 
-Use:
+This project produces a static client bundle and a separate SSR Worker build. Cloudflare Pages should be configured to deploy the static output only; the plugin will generate the Worker config into the `dist` output for a separate Worker deployment.
+
+Use these settings in the Pages UI:
 - Framework preset: `None` or `Other`
 - Build command: `npm run build`
 - Build output directory: `dist/tanstack_start_app`
+
+Do not add a `pages_build_output_dir` entry to `wrangler.jsonc` in the repo — Pages will validate the root Wrangler config and Reject files that contain both `main` (Worker) and `pages_build_output_dir`. If you want Pages to serve the static bundle and the Worker together, set the Pages Build Output Directory above and allow the plugin to write the redirect worker config under `dist/` during the build.
 
 ## Notes
 
