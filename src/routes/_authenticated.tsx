@@ -30,10 +30,14 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthGate() {
   const auth = useAuth();
   const navigate = useNavigate();
+  
   useEffect(() => {
     if (!auth.ready) return;
-    if (auth.needsSetup) navigate({ to: "/setup" });
-    else if (!auth.isAuthenticated) navigate({ to: "/login" });
+    if (auth.needsSetup) {
+      navigate({ to: "/setup" });
+    } else if (!auth.isAuthenticated) {
+      navigate({ to: "/login" });
+    }
   }, [auth.ready, auth.needsSetup, auth.isAuthenticated, navigate]);
 
   if (!auth.ready) {
@@ -43,6 +47,22 @@ function AuthGate() {
       </div>
     );
   }
-  if (!auth.isAuthenticated) return null;
+  
+  if (!auth.isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">
+        Redirecting to login…
+      </div>
+    );
+  }
+  
+  if (auth.needsSetup) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">
+        Redirecting to setup…
+      </div>
+    );
+  }
+  
   return <AppShell />;
 }

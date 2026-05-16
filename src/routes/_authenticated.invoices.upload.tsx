@@ -96,8 +96,17 @@ function UploadPage() {
     setProgress({ msg: "Preparing…", pct: 5 });
     try {
       const sha = await sha256Blob(file);
+      setProgress({ msg: "Analyzing invoice…", pct: 15 });
       const ocr = await runOcr(file, (msg, pct) => setProgress({ msg, pct }));
+      
+      if (!ocr.text || ocr.text.trim().length === 0) {
+        throw new Error("Could not extract any text from invoice. Please ensure the file is a valid PDF or image.");
+      }
+      
+      setProgress({ msg: "Extracting fields…", pct: 85 });
       const extracted = extractInvoiceFields(ocr.text);
+      
+      setProgress({ msg: "Preparing for review…", pct: 95 });
       setDraft({
         file,
         studyCode,
@@ -107,10 +116,28 @@ function UploadPage() {
         extracted,
         sha256: sha,
       });
-      navigate({ to: "/invoices/new" });
+      
+      setProgress({ msg: "Complete!", pct: 100 });
+      setTimeout(() => {
+        navigate({ to: "/invoices/new" });
+      }, 300);
     } catch (e) {
-      console.error(e);
-      toast.error("Failed to analyze invoice");
+      console.error("Invoice analysis error:", e);
+      const errorMsg = e instanceof Error ? e.message : String(e);
+      
+      // Show more detailed error message
+      if (errorMsg.includes("worker")) {
+        toast.error("OCR engine failed to initialize. Please try again.");
+      } else if (errorMsg.includes("PDF")) {
+        toast.error("PDF processing failed. Please ensure it's a valid PDF file.");
+      } else if (errorMsg.includes("image")) {
+        toast.error("Image processing failed. Please ensure it's a valid image file.");
+      } else if (errorMsg.includes("extract")) {
+        toast.error("Could not extract text from invoice. Try a clearer image or PDF.");
+      } else {
+        toast.error("Failed to analyze invoice: " + errorMsg);
+      }
+      
       setBusy(false);
       setProgress(null);
     }
